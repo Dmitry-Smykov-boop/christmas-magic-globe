@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Interactive 3D Christmas snow globe (Three.js + Vite), mobile-ready PWA",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
@@ -12,6 +14,7 @@
     "icons": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-icons.ps1"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
     "three": "^0.187.0"
   },
   "devDependencies": {

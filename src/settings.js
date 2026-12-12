@@ -1,22 +1,18 @@
-// Настройки с сохранением в localStorage + определение возможностей устройства.
-const KEY = 'cmg-settings-v2';
+// Настройки с сохранением в localStorage + определение возможностей устройства + режимы качества (вкл. 2K).
+const KEY = 'cmg-settings-v3';
 
 export const DEFAULTS = {
-  // sound (проценты 0..200)
-  master: 100, music: 100, bells: 100, muted: false,
-  // display
-  brightness: 70, bloom: 0.25, exposure: 0.85, lights: 65, reflections: 60,
-  // render
-  quality: 'auto',
+  master: 100, music: 100, bells: 100, sfx: 100, muted: false,
+  brightness: 70, bloom: 0.25, exposure: 0.85, lights: 65, reflections: 60, contrast: 100,
+  quality: 'auto', maxObjects: 60, maxShards: 90,
+  gravity: 'normal', snapGrid: false, gridSize: 0.5,
 };
 
 export function loadSettings() {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
   catch { return { ...DEFAULTS }; }
 }
-export function saveSettings(s) {
-  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* приватный режим */ }
-}
+export function saveSettings(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* приватный режим */ } }
 
 export function isMobileDevice() {
   const coarse = matchMedia('(pointer: coarse)').matches;
@@ -24,7 +20,7 @@ export function isMobileDevice() {
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
-// Авто-определение LOW / MEDIUM / HIGH
+/** Авто-выбор: low / medium / high. «2K» никогда не выбирается автоматически на слабых устройствах. */
 export function detectQuality() {
   const mobile = isMobileDevice();
   const mem = navigator.deviceMemory || (mobile ? 3 : 8);
@@ -45,9 +41,14 @@ export function detectQuality() {
   return 'low';
 }
 
-// Параметры качества
+/**
+ * pr — максимальный pixelRatio; targetW×targetH — целевая «2K»-цель (рендер по короткой стороне ≥1440 px),
+ * minPr — нижняя граница динамического разрешения, shardCount — осколки шара, objects — лимит объектов.
+ */
 export const QUALITY = {
-  low:    { snow: 1500, pr: 1,   bloom: false, shadows: false, geo: 'low',  samples: 0 },
-  medium: { snow: 3000, pr: 1.5, bloom: true,  shadows: false, geo: 'low',  samples: 0, bloomScale: 0.5 },
-  high:   { snow: 5000, pr: 2,   bloom: true,  shadows: true,  geo: 'high', samples: 4, bloomScale: 1 },
+  low:    { label: 'НИЗКОЕ',  snow: 1500, pr: 1,   minPr: 0.6, bloom: false, shadows: false, geo: 'low',  shards: 36,  objects: 30, shadowMap: 512,  particles: 400 },
+  medium: { label: 'СРЕДНЕЕ', snow: 3000, pr: 1.5, minPr: 0.7, bloom: true,  shadows: false, geo: 'low',  shards: 60,  objects: 45, shadowMap: 1024, particles: 800, bloomScale: 0.5 },
+  high:   { label: 'ВЫСОКОЕ', snow: 5000, pr: 2,   minPr: 0.75, bloom: true,  shadows: true,  geo: 'high', shards: 90,  objects: 70, shadowMap: 2048, particles: 1200, bloomScale: 1 },
+  ultra:  { label: '2K ULTRA', snow: 5000, pr: 2.5, minPr: 0.8, bloom: true,  shadows: true,  geo: 'high', shards: 130, objects: 100, shadowMap: 4096, particles: 1800, bloomScale: 1, target2k: true },
 };
+export const QUALITY_ORDER = ['auto', 'low', 'medium', 'high', 'ultra'];
