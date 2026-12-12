@@ -1,196 +1,277 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>CHRISTMAS MAGIC GLOBE</title>
-  <meta name="description" content="Интерактивный 3D новогодний стеклянный шар и песочница с физикой" />
-  <meta name="theme-color" content="#060b1f" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
-  <link rel="apple-touch-icon" href="./icons/icon-180.png" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="CHRISTMAS MAGIC GLOBE" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0a0a1a">
+  <meta name="description" content="CHRISTMAS MAGIC GLOBE ULTIMATE — интерактивный 3D новогодний шар с физикой и призами">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <title>CHRISTMAS MAGIC GLOBE — УЛЬТИМАТ</title>
+  <link rel="stylesheet" href="./src/style.css">
+  <link rel="stylesheet" href="./src/game/game.css">
 </head>
 <body class="mode-menu">
-  <canvas id="bg-snow"></canvas>
-  <div id="app"></div>
+  <div id="app">
+    <canvas id="gl"></canvas>
+  </div>
 
-  <header class="title">
-    <h1 id="t-title">CHRISTMAS MAGIC</h1>
-    <p id="t-sub">МАЛЕНЬКИЙ МИР ВОЛШЕБСТВА</p>
-  </header>
+  <!-- Главное меню -->
+  <div id="main-menu" class="modal">
+    <h1>CHRISTMAS<br><span>MAGIC</span></h1>
+    <p class="subtitle">GLOBE ULTIMATE</p>
+    <nav>
+      <button class="menu-btn primary" data-mode="globe">
+        <span class="icon">🎄</span>
+        <div>НОВОГОДНИЙ ШАР</div>
+        <small>Разбей шар и выиграй приз!</small>
+      </button>
+      <button class="menu-btn" data-mode="sandbox">
+        <span class="icon">🏗️</span>
+        <div>ПЕСОЧНИЦА 3D</div>
+        <small>49 моделей, физика, разрушение</small>
+      </button>
+      <button class="menu-btn" data-open="settings-panel">
+        <span class="icon">⚙️</span>
+        <div>НАСТРОЙКИ</div>
+        <small>Звук, экран, качество</small>
+      </button>
+    </nav>
+    <div class="menu-footer">
+      <button class="tiny-btn" data-open="quality-panel">КАЧЕСТВО</button>
+      <button class="tiny-btn" data-open="sound-panel">ЗВУК</button>
+      <button class="tiny-btn" id="install" hidden>📲 УСТАНОВИТЬ</button>
+    </div>
+  </div>
 
-  <div id="rotate-hint" hidden><span></span> <button id="rotate-hint-x" aria-label="Закрыть">✕</button></div>
-  <div id="toast" hidden></div>
-  <div id="loader"><span>✦</span></div>
+  <!-- Панель шара -->
+  <section id="panel-globe" class="panel" aria-label="Новогодний шар">
+    <header class="panel-head">
+      <span id="panel-toggle" class="panel-toggle" title="Свернуть панель">⌃</span>
+    </header>
+    <nav class="btn-grid">
+      <button class="btn primary big" data-act="break">💥 РАЗБИТЬ ШАР</button>
+      <button class="btn primary big" data-act="restore" hidden>✨ ВОССТАНОВИТЬ ШАР</button>
+      <button class="btn" data-act="eject">🎁 ВЫБРОС ОБЪЕКТОВ</button>
+      <button class="btn on" data-act="snow">❄️ Снегопад</button>
+      <button class="btn on" data-act="lights">💡 Гирлянда</button>
+      <button class="btn" data-act="rotate">🔄 Автовращение</button>
+      <button class="btn" data-act="music">🎵 Музыка</button>
+      <button class="btn on" data-act="bells">🔔 Колокольчики</button>
+      <button class="btn" data-act="reset">🎯 Сброс камеры</button>
+      <button class="btn" data-act="zoom">🔍 Приблизить</button>
+      <button class="btn" data-act="sound-panel">🔊 Звук</button>
+      <button class="btn" data-act="display-panel">🎨 Экран</button>
+      <button class="btn" data-act="quality">⚙️ КАЧЕСТВО</button>
+      <button class="btn" data-act="fullscreen">⛶ Полный экран</button>
+      <button class="btn danger" data-act="menu">← Меню</button>
+    </nav>
+    <div class="sliders">
+      <label>Снег <input type="range" id="snowAmount" min="0" max="200" step="10" value="100"><output id="o-snow"></output></label>
+      <label>Скорость <input type="range" id="snowSpeed" min="0.3" max="2.5" step="0.05" value="1"><output id="o-speed"></output></label>
+      <label>Яркость <input type="range" id="lightBright" min="0" max="150" step="5" value="100"><output id="o-lb"></output></label>
+    </div>
+  </section>
 
-  <!-- ГЛАВНОЕ МЕНЮ -->
-  <section id="main-menu">
-    <div class="menu-card">
-      <h2 class="menu-title">ГЛАВНОЕ МЕНЮ</h2>
-      <button class="menu-btn big" data-mode="globe"><b>НОВОГОДНИЙ ШАР</b><small>Стеклянный шар, ёлка, Мегала и снегопад</small></button>
-      <button class="menu-btn big" data-mode="sandbox"><b>ПЕСОЧНИЦА 3D</b><small>Физика, танки, контейнеры и строительство</small></button>
-      <div class="menu-row">
-        <button class="menu-btn" data-open="settings-panel">НАСТРОЙКИ</button>
-        <button class="menu-btn" data-open="quality-panel">КАЧЕСТВО ГРАФИКИ</button>
-        <button class="menu-btn" data-open="sound-panel">ЗВУК</button>
+  <!-- Панель песочницы -->
+  <section id="panel-sandbox" class="panel" aria-label="Песочница" hidden>
+    <header class="panel-head">
+      <span id="panel-toggle-sb" class="panel-toggle" title="Свернуть панель">⌃</span>
+    </header>
+    <nav class="btn-grid">
+      <button class="btn primary" data-act="lib">📚 Библиотека объектов</button>
+      <button class="btn" data-act="add">➕ Добавить</button>
+      <button class="btn" data-act="throw">💨 Бросить</button>
+      <button class="btn on" data-act="tool-move">✥ Переместить</button>
+      <button class="btn" data-act="tool-rotate">↻ Повернуть</button>
+      <button class="btn" data-act="tool-scale">⤢ Масштаб</button>
+      <button class="btn" data-act="dup">⧉ Дублировать</button>
+      <button class="btn danger" data-act="del">✕ Удалить</button>
+      <button class="btn danger" data-act="destroy">💥 Разрушить</button>
+      <button class="btn" data-act="lock">🔒 Зафиксировать</button>
+      <button class="btn" data-act="undo">↶ Отменить</button>
+      <button class="btn" data-act="redo">↷ Повторить</button>
+      <button class="btn danger" data-act="clear">🗑 Очистить сцену</button>
+      <button class="btn" data-act="scenes">💾 Сцены</button>
+      <button class="btn" data-act="phys-panel">⚙️ Физика</button>
+      <button class="btn" data-act="physpause">⏸ Пауза</button>
+      <button class="btn" data-act="physreset">🔄 Сброс физики</button>
+      <button class="btn" data-act="view-top">⬆ Сверху</button>
+      <button class="btn" data-act="view-side">↔ Сбоку</button>
+      <button class="btn" data-act="view-front">⬇ Спереди</button>
+      <button class="btn" data-act="view-obj">🎯 К объекту</button>
+      <button class="btn" data-act="reset">🎯 Сброс камеры</button>
+      <button class="btn" data-act="fullscreen">⛶ Полный экран</button>
+      <button class="btn danger" data-act="menu">← Меню</button>
+    </nav>
+    <div id="sel-info" class="info"></div>
+    <div id="phys-panel" class="phys-panel" hidden>
+      <div class="panel-title">⚙️ Физика</div>
+      <label>Гравитация
+        <select id="p-gravity">
+          <option value="low">Слабая</option>
+          <option value="normal" selected>Нормальная</option>
+          <option value="high">Сильная</option>
+          <option value="zero">Невесомость</option>
+        </select>
+      </label>
+      <label>Замедление <input type="range" id="p-ts" min="0.1" max="2" step="0.05" value="1"><output id="o-ts"></output></label>
+      <button class="btn" data-act="physstep">⏭ Шаг</button>
+      <div id="p-obj" class="p-obj" hidden>
+        <div class="panel-title">Свойства объекта</div>
+        <label>Масса <input type="range" id="p-mass" min="1" max="50000" step="1"><output id="o-mass"></output></label>
+        <label>Трение <input type="range" id="p-fric" min="0" max="2" step="0.05"><output id="o-fric"></output></label>
+        <label>Упругость <input type="range" id="p-rest" min="0" max="1" step="0.05"><output id="o-rest"></output></label>
+        <label>Масштаб <input type="range" id="p-scale" min="0.2" max="6" step="0.05"><output id="o-scale"></output></label>
       </div>
-      <button class="menu-btn" data-act="install" hidden>УСТАНОВИТЬ ПРИЛОЖЕНИЕ</button>
     </div>
   </section>
 
-  <!-- ПАНЕЛЬ: НОВОГОДНИЙ ШАР -->
-  <nav class="panel" id="panel-globe" hidden>
-    <div class="row buttons">
-      <button data-act="break" class="danger">РАЗБИТЬ ШАР</button>
-      <button data-act="restore" hidden>ВОССТАНОВИТЬ ШАР</button>
-      <button data-act="eject">ВЫБРОС ОБЪЕКТОВ</button>
-      <button data-act="snow" class="on">СНЕГОПАД</button>
-      <button data-act="lights" class="on">ГИРЛЯНДА</button>
-      <button data-act="rotate">АВТОВРАЩЕНИЕ</button>
-      <button data-act="music">МУЗЫКА</button>
-      <button data-act="bells" class="on">КОЛОКОЛЬЧИКИ</button>
-      <button data-act="reset">СБРОСИТЬ КАМЕРУ</button>
-      <button data-act="zoom">ПРИБЛИЗИТЬ</button>
-      <button data-act="sound-panel">ГРОМКОСТЬ</button>
-      <button data-act="display-panel">ЯРКОСТЬ</button>
-      <button data-act="quality">КАЧЕСТВО</button>
-      <button data-act="fullscreen">ПОЛНЫЙ ЭКРАН</button>
-      <button data-act="menu">ВЫХОД В МЕНЮ</button>
+  <!-- ИГРОВОЙ UI: призовая игра -->
+  <div id="game-ui" class="game-ui" hidden>
+    <div class="game-stats">
+      <div class="hits-counter">УДАРЫ: <span id="hits-count">0</span>/<span id="hits-needed">15</span></div>
+      <div class="damage-bar"><div id="damage-fill"></div></div>
+      <div class="game-hint">НАЖИМАЙТЕ НА ШАР, ЧТОБЫ РАЗБИТЬ ЕГО</div>
     </div>
-    <div class="row sliders">
-      <label>Количество снега <input type="range" id="snowAmount" min="0.1" max="1" step="0.05" value="1" /></label>
-      <label>Скорость снега <input type="range" id="snowSpeed" min="0.2" max="3" step="0.1" value="1" /></label>
-      <label>Яркость гирлянды <input type="range" id="lightBright" min="0" max="100" step="1" value="65" /></label>
+  </div>
+
+  <!-- Окно выигрыша -->
+  <div id="win-screen" class="win-screen" hidden>
+    <div class="win-card">
+      <div class="win-sparkles">✨🎄✨🎁✨🎄✨</div>
+      <h2>ПОЗДРАВЛЯЕМ!</h2>
+      <h3>ВЫ ВЫИГРАЛИ!</h3>
+      <div id="prize-display" class="prize-display"></div>
+      <div id="prize-info" class="prize-info"></div>
+      <button id="btn-new-game" class="btn-new-game">🎄 НОВАЯ ИГРА 🎄</button>
     </div>
-  </nav>
+  </div>
 
-  <!-- ПАНЕЛЬ: ПЕСОЧНИЦА -->
-  <nav class="panel" id="panel-sandbox" hidden>
-    <div class="row buttons">
-      <button data-act="lib">БИБЛИОТЕКА ОБЪЕКТОВ</button>
-      <button data-act="add">ДОБАВИТЬ ОБЪЕКТ</button>
-      <button data-act="throw" class="danger">БРОСИТЬ</button>
-      <button data-act="tool-move" class="on">ПЕРЕМЕСТИТЬ</button>
-      <button data-act="tool-rotate">ПОВЕРНУТЬ</button>
-      <button data-act="tool-scale">РАЗМЕР</button>
-      <button data-act="dup">ДУБЛИРОВАТЬ</button>
-      <button data-act="del">УДАЛИТЬ</button>
-      <button data-act="destroy">РАЗРУШИТЬ</button>
-      <button data-act="lock">ЗАФИКСИРОВАТЬ</button>
-      <button data-act="undo">ОТМЕНИТЬ</button>
-      <button data-act="redo">ПОВТОРИТЬ</button>
-      <button data-act="clear">ОЧИСТИТЬ СЦЕНУ</button>
-      <button data-act="scenes">СОХРАНИТЬ / ЗАГРУЗИТЬ</button>
-      <button data-act="phys-panel">ФИЗИКА</button>
-      <button data-act="physpause">ПАУЗА ФИЗИКИ</button>
-      <button data-act="physreset">СБРОС ФИЗИКИ</button>
-      <button data-act="view-top">СВЕРХУ</button>
-      <button data-act="view-side">СБОКУ</button>
-      <button data-act="view-front">СПЕРЕДИ</button>
-      <button data-act="view-obj">К ОБЪЕКТУ</button>
-      <button data-act="reset">СБРОСИТЬ КАМЕРУ</button>
-      <button data-act="fullscreen">ПОЛНЫЙ ЭКРАН</button>
-      <button data-act="menu">ВЫХОД В МЕНЮ</button>
+  <!-- Модальные окна -->
+  <div id="sound-panel" class="modal panel-modal" hidden>
+    <div class="modal-head"><span>🔊 ЗВУК</span><button class="close" data-close>✕</button></div>
+    <div class="modal-body">
+      <div class="sliders-vertical">
+        <label>Общая <input type="range" id="vol-master" min="0" max="200" step="5" value="100"><output id="o-master"></output></label>
+        <label>Музыка <input type="range" id="vol-music" min="0" max="200" step="5" value="80"><output id="o-music"></output></label>
+        <label>Колокольчики <input type="range" id="vol-bells" min="0" max="200" step="5" value="100"><output id="o-bells"></output></label>
+        <label>Эффекты <input type="range" id="vol-sfx" min="0" max="200" step="5" value="100"><output id="o-sfx"></output></label>
+      </div>
+      <div class="row"><button class="btn" id="playPause">▶/⏸</button><button class="btn" id="muteBtn">🔇 Мьют</button></div>
+      <button class="btn" id="resetSettings">↺ Сбросить настройки</button>
     </div>
-    <div id="sel-info" class="sel-info">Нажмите на предмет, чтобы выбрать его</div>
-  </nav>
+  </div>
 
-  <button id="panel-toggle" aria-label="Меню" hidden>☰</button>
-  <div id="stats" hidden></div>
-
-  <!-- ЗВУК -->
-  <section class="modal" id="sound-panel" hidden>
-    <header><h2>НАСТРОЙКИ ЗВУКА</h2><button class="x" data-close>✕</button></header>
-    <div class="actions">
-      <button id="playPause">▶ ВКЛЮЧИТЬ</button>
-      <button id="muteBtn">ВЫКЛЮЧИТЬ ЗВУК</button>
+  <div id="display-panel" class="modal panel-modal" hidden>
+    <div class="modal-head"><span>🎨 ЭКРАН</span><button class="close" data-close>✕</button></div>
+    <div class="modal-body">
+      <div class="sliders-vertical">
+        <label>Яркость <input type="range" id="d-brightness" min="30" max="100" step="1" value="70"><output id="o-brightness"></output></label>
+        <label>Свечение <input type="range" id="d-bloom" min="0" max="150" step="1" value="25"><output id="o-bloom"></output></label>
+        <label>Экспозиция <input type="range" id="d-exposure" min="40" max="160" step="5" value="85"><output id="o-exposure"></output></label>
+        <label>Отражения <input type="range" id="d-reflections" min="0" max="150" step="5" value="60"><output id="o-reflections"></output></label>
+        <label>Контраст <input type="range" id="d-contrast" min="70" max="130" step="1" value="100"><output id="o-contrast"></output></label>
+        <label>Гирлянда <input type="range" id="d-lights" min="0" max="150" step="5" value="65"><output id="o-lights"></output></label>
+      </div>
     </div>
-    <label>Общая громкость <output id="o-master">100%</output><input type="range" id="vol-master" min="0" max="200" step="1" value="100" /></label>
-    <label>Музыка <output id="o-music">100%</output><input type="range" id="vol-music" min="0" max="200" step="1" value="100" /></label>
-    <label>Колокольчики <output id="o-bells">100%</output><input type="range" id="vol-bells" min="0" max="200" step="1" value="100" /></label>
-    <label>Эффекты <output id="o-sfx">100%</output><input type="range" id="vol-sfx" min="0" max="200" step="1" value="100" /></label>
-    <p class="note">100% — обычный уровень. До 200% — усиление внутри приложения (с защитой от искажений); физическую громкость телефона это не повышает.</p>
-  </section>
+  </div>
 
-  <!-- ЭКРАН / ЯРКОСТЬ -->
-  <section class="modal" id="display-panel" hidden>
-    <header><h2>НАСТРОЙКИ ЭКРАНА</h2><button class="x" data-close>✕</button></header>
-    <label>Общая яркость <output id="o-brightness">70%</output><input type="range" id="d-brightness" min="30" max="100" step="1" value="70" /></label>
-    <label>Свечение (Bloom) <output id="o-bloom">0.25</output><input type="range" id="d-bloom" min="0" max="1.5" step="0.05" value="0.25" /></label>
-    <label>Экспозиция <output id="o-exposure">0.85</output><input type="range" id="d-exposure" min="0.4" max="1.6" step="0.05" value="0.85" /></label>
-    <label>Свечение гирлянд <output id="o-lights">65%</output><input type="range" id="d-lights" min="0" max="150" step="1" value="65" /></label>
-    <label>Отражения стекла <output id="o-reflections">60%</output><input type="range" id="d-reflections" min="0" max="150" step="1" value="60" /></label>
-    <label>Контраст <output id="o-contrast">100%</output><input type="range" id="d-contrast" min="70" max="130" step="1" value="100" /></label>
-    <div class="actions"><button id="resetSettings">СБРОСИТЬ НАСТРОЙКИ</button></div>
-    <p class="note">Регулируется яркость изображения приложения; яркость экрана устройства браузер менять не может.</p>
-  </section>
-
-  <!-- КАЧЕСТВО -->
-  <section class="modal" id="quality-panel" hidden>
-    <header><h2>КАЧЕСТВО ГРАФИКИ</h2><button class="x" data-close>✕</button></header>
-    <div class="qgrid" id="qgrid">
-      <button data-q="auto">АВТО</button><button data-q="low">НИЗКОЕ</button><button data-q="medium">СРЕДНЕЕ</button><button data-q="high">ВЫСОКОЕ</button><button data-q="ultra">2K ULTRA</button>
+  <div id="quality-panel" class="modal panel-modal" hidden>
+    <div class="modal-head"><span>⚙️ КАЧЕСТВО</span><button class="close" data-close>✕</button></div>
+    <div class="modal-body">
+      <div id="qgrid" class="qgrid">
+        <button data-q="auto">АВТО</button>
+        <button data-q="low">НИЗКОЕ</button>
+        <button data-q="medium">СРЕДНЕЕ</button>
+        <button data-q="high">ВЫСОКОЕ</button>
+        <button data-q="ultra">2K ULTRA</button>
+      </div>
+      <label class="check"><input type="checkbox" id="d-stats"> Показывать статистику FPS</label>
+      <label class="check"><input type="checkbox" id="d-maxObjects"> Лимит объектов <input type="range" id="d-maxObjects" min="50" max="200" step="10" value="100"><output id="o-maxObjects"></output></label>
+      <div id="q-note" class="note"></div>
     </div>
-    <label>Лимит объектов <output id="o-maxObjects">60</output><input type="range" id="d-maxObjects" min="10" max="150" step="5" value="60" /></label>
-    <label><span>Показывать FPS и статистику</span><input type="checkbox" id="d-stats" /></label>
-    <p class="note" id="q-note"></p>
-  </section>
+  </div>
 
-  <!-- НАСТРОЙКИ (общие) -->
-  <section class="modal" id="settings-panel" hidden>
-    <header><h2>НАСТРОЙКИ</h2><button class="x" data-close>✕</button></header>
-    <div class="actions"><button data-open="sound-panel">ЗВУК</button><button data-open="display-panel">ЭКРАН</button><button data-open="quality-panel">КАЧЕСТВО</button></div>
-    <div class="actions"><button data-act="fullscreen">ПОЛНЫЙ ЭКРАН</button></div>
-    <p class="note">Настройки сохраняются в браузере автоматически.</p>
-  </section>
-
-  <!-- ВЫБРОС / БИБЛИОТЕКА -->
-  <section class="modal wide" id="lib-panel" hidden>
-    <header><h2 id="lib-title">БИБЛИОТЕКА ОБЪЕКТОВ</h2><button class="x" data-close>✕</button></header>
-    <input type="search" id="lib-search" placeholder="Поиск объекта…" />
-    <div class="chips" id="lib-cats"></div>
-    <div class="lib-grid" id="lib-grid"></div>
-    <div class="lib-opts" id="lib-opts">
-      <label>Количество <output id="o-count">1</output><input type="range" id="t-count" min="1" max="10" step="1" value="1" /></label>
-      <label>Сила броска <output id="o-power">Средний</output><input type="range" id="t-power" min="0" max="3" step="1" value="1" /></label>
-      <label>Откуда <select id="t-from"><option value="above">Сверху</option><option value="front">Спереди (в сторону камеры)</option><option value="inside">Изнутри шара</option><option value="camera">Из камеры</option></select></label>
+  <div id="settings-panel" class="modal panel-modal" hidden>
+    <div class="modal-head"><span>⚙️ НАСТРОЙКИ</span><button class="close" data-close>✕</button></div>
+    <div class="modal-body">
+      <div class="info">Звук, экран и качество можно настроить через отдельные панели.</div>
+      <button class="btn" data-open="sound-panel">🔊 Звук</button>
+      <button class="btn" data-open="display-panel">🎨 Экран</button>
+      <button class="btn" data-open="quality-panel">⚙️ Качество</button>
+      <button class="btn danger" data-close>Закрыть</button>
     </div>
-    <div class="actions"><button data-act="lib-add">ДОБАВИТЬ</button><button data-act="lib-throw" class="danger">БРОСИТЬ</button></div>
-    <p class="note" id="lib-sel">Выбрано: ничего не выбрано</p>
-  </section>
+  </div>
 
-  <!-- ФИЗИКА -->
-  <section class="modal" id="phys-panel" hidden>
-    <header><h2>ФИЗИКА</h2><button class="x" data-close>✕</button></header>
-    <label>Гравитация <select id="p-gravity"><option value="weak">Слабая</option><option value="normal" selected>Нормальная</option><option value="strong">Сильная</option><option value="zero">Невесомость</option></select></label>
-    <label>Время <output id="o-ts">1.0×</output><input type="range" id="p-ts" min="0.1" max="2" step="0.1" value="1" /></label>
-    <div class="actions"><button data-act="physpause">ПАУЗА ФИЗИКИ</button><button data-act="physstep">ШАГ</button></div>
-    <div id="p-obj" class="p-obj" hidden>
-      <h3>Выбранный объект</h3>
-      <label>Масса, кг <output id="o-mass">0</output><input type="range" id="p-mass" min="1" max="50000" step="1" value="100" /></label>
-      <label>Трение <output id="o-fric">0.7</output><input type="range" id="p-fric" min="0" max="2" step="0.05" value="0.7" /></label>
-      <label>Упругость <output id="o-rest">0.2</output><input type="range" id="p-rest" min="0" max="1.2" step="0.05" value="0.2" /></label>
-      <label>Размер <output id="o-scale">1.0×</output><input type="range" id="p-scale" min="0.3" max="4" step="0.1" value="1" /></label>
+  <!-- Панель библиотеки объектов -->
+  <div id="lib-panel" class="modal panel-modal wide" hidden>
+    <div class="modal-head"><span id="lib-title">📚 БИБЛИОТЕКА ОБЪЕКТОВ</span><button class="close" data-close>✕</button></div>
+    <div class="modal-body">
+      <input id="lib-search" type="search" placeholder="Поиск...">
+      <div id="lib-cats" class="chips"></div>
+      <div id="lib-grid" class="lib-grid"></div>
+      <div id="lib-sel" class="info"></div>
+      <div class="throw-opts">
+        <label>Кол-во <input type="range" id="t-count" min="1" max="10" value="3"><output id="o-count">3</output></label>
+        <label>Сила <input type="range" id="t-power" min="0" max="3" value="2"><output id="o-power"></output></label>
+        <label>Откуда
+          <select id="t-from">
+            <option value="above">Сверху</option>
+            <option value="front">Спереди</option>
+            <option value="inside">Изнутри</option>
+            <option value="camera">Из камеры</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <button class="btn primary" data-act="lib-add">➕ Добавить</button>
+        <button class="btn" data-act="lib-throw">💨 Бросить</button>
+      </div>
     </div>
-  </section>
+  </div>
 
-  <!-- СЦЕНЫ -->
-  <section class="modal" id="scenes-panel" hidden>
-    <header><h2>СЦЕНЫ</h2><button class="x" data-close>✕</button></header>
-    <input type="text" id="scene-name" maxlength="40" placeholder="Название сцены" />
-    <div class="actions"><button data-act="scene-save">СОХРАНИТЬ СЦЕНУ</button><button data-act="scene-new">НОВАЯ СЦЕНА</button></div>
-    <div class="scene-list" id="scene-list"></div>
-    <div class="actions"><button data-act="scene-export">ЭКСПОРТ JSON</button><button data-act="scene-import">ИМПОРТ JSON</button></div>
-    <input type="file" id="scene-file" accept="application/json,.json" hidden />
-  </section>
+  <!-- Панель физики -->
+  <div id="phys-panel-modal" class="modal panel-modal" hidden>
+    <div class="modal-head"><span>⚙️ ФИЗИКА</span><button class="close" data-close>✕</button></div>
+    <div class="modal-body">
+      <div class="sliders-vertical">
+        <label>Гравитация
+          <select id="p-gravity-modal">
+            <option value="low">Слабая</option>
+            <option value="normal" selected>Нормальная</option>
+            <option value="high">Сильная</option>
+            <option value="zero">Невесомость</option>
+          </select>
+        </label>
+        <label>Замедление <input type="range" id="p-ts-modal" min="0.1" max="2" step="0.05" value="1"><output id="o-ts-modal"></output></label>
+      </div>
+      <button class="btn" data-act="physstep">⏭ Шаг</button>
+    </div>
+  </div>
 
-  <script type="module" src="/src/main.js"></script>
+  <!-- Панель сцен -->
+  <div id="scenes-panel" class="modal panel-modal" hidden>
+    <div class="modal-head"><span>💾 СЦЕНЫ</span><button class="close" data-close>✕</button></div>
+    <div class="modal-body">
+      <input id="scene-name" type="text" placeholder="Имя сцены" maxlength="40">
+      <div class="row">
+        <button class="btn primary" data-act="scene-save">💾 Сохранить</button>
+        <button class="btn" data-act="scene-new">🆕 Новая</button>
+        <button class="btn" data-act="scene-export">📤 Экспорт</button>
+        <button class="btn" data-act="scene-import">📥 Импорт</button>
+        <input type="file" id="scene-file" accept=".json" hidden>
+      </div>
+      <div id="scene-list" class="scene-list"></div>
+    </div>
+  </div>
+
+  <!-- Служебные элементы -->
+  <div id="stats" class="stats" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+  <div id="rotate-hint" class="rotate-hint" hidden><span></span><button id="rotate-hint-x">✕</button></div>
+
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>

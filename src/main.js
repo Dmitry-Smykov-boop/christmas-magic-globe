@@ -1,4 +1,5 @@
 import './style.css';
+import './game/game.css';
 import * as THREE from 'three';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
 import { createScene, createEnvironment, GLOBE_RADIUS } from './scene.js';
@@ -19,6 +20,8 @@ import { createObjectManager } from './sandbox/object-spawner.js';
 import { createDestruction } from './physics/destruction-physics.js';
 import { CATALOG, CATEGORIES, byId, search } from './sandbox/object-library.js';
 import { serializeScene, validateScene, sceneStorage } from './sandbox/scene-storage.js';
+import { createPrizeGame } from './game/prize-game.js';
+import { getRarityColor, getRarityLabel } from './game/prizes.js';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -85,6 +88,40 @@ const physicsReady = (async () => {
   return true;
 })();
 const pendingBreak = [];
+
+/* ================= МИНИ-ИГРА ПРИЗОВ ================= */
+let prizeGame = null;
+
+function initPrizeGame() {
+  if (prizeGame) return;
+  prizeGame = createPrizeGame({
+    scene, camera, globe, physics, particles, flash, audio, breaker,
+    onStateChange: (gameState) => updatePrizeGameUI(gameState),
+  });
+}
+
+function updatePrizeGameUI(gameState) {
+  const gameUI = $('#game-ui');
+  const winScreen = $('#win-screen');
+  
+  if (gameState.state === 'playing') {
+    gameUI.hidden = false;
+    winScreen.hidden = true;
+    $('#hits-count').textContent = gameState.hitCount;
+    const fillPct = (gameState.hitCount / gameState.hitsNeeded) * 100;
+    $('#damage-fill').style.width = fillPct + '%';
+  } else if (gameState.state === 'won') {
+    gameUI.hidden = true;
+    const { prize } = gameState;
+    if (prize) {
+      $('#prize-info').innerHTML = `<span class="prize-name">${prize.name}</span><span class="prize-rarity" style="background:${getRarityColor(prize.rarity)}22; border:2px solid ${getRarityColor(prize.rarity)}"> ${getRarityLabel(prize.rarity)}</span>`;
+      winScreen.hidden = false;
+    }
+  } else {
+    gameUI.hidden = true;
+    winScreen.hidden = true;
+  }
+}
 
 /* ================= ПЕСОЧНИЦА ================= */
 function buildSandbox() {
@@ -223,7 +260,18 @@ async function setMode(mode) {
   select(null);
   const prev = state.mode; state.mode = mode;
   globeRoot.visible = mode === 'globe' || mode === 'menu';
+  
+  // === РЕЖИМ ПРИЗОВОЙ ИГРЫ (режим 'globe') ===
+  if (mode === 'globe' && prev !== 'globe') {
+    initPrizeGame();
+    prizeGame.start();
+    $('#game-ui').hidden = false;
+  }
+  
   if (mode === 'sandbox') {
+    $('#game-ui').hidden = true;
+    $('#win-screen').hidden = true;
+    if (prizeGame) prizeGame.dispose();
     buildSandbox();
     breaker?.reset(); sandboxRoot.visible = true;
     objects.clear(); destruction.clear(); history.undo.length = history.redo.length = 0;
@@ -441,6 +489,13 @@ const actions = {
   async break() { await physicsReady; audio.unlock(); breaker.shatter(camera.position); ctl.controls.autoRotate = false; },
   restore() { objects.clear(); destruction.clear(); breaker.restore(); },
   eject() { openLib(RU.btn.ejectPanel); },
+  'new-game'() { 
+    if (prizeGame) {
+      prizeGame.reset();
+      $('#win-screen').hidden = true;
+      $('#game-ui').hidden = false;
+    }
+  },
   snow() { state.snow = !state.snow; snow.points.visible = state.snow; setOn('snow', state.snow); },
   lights() { state.lights = !state.lights; tree.setLightsOn(state.lights); megala.setLightsOn(state.lights); lights.warm.visible = lights.warm2.visible = state.lights; setOn('lights', state.lights); },
   rotate() { state.rotate = !state.rotate; ctl.controls.autoRotate = state.rotate; setOn('rotate', state.rotate); },
@@ -515,6 +570,9 @@ addEventListener('keydown', e => {
   else if (e.key === ' ') { e.preventDefault(); actions.physpause(); }
 });
 ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => setOn('fullscreen', !!(document.fullscreenElement || document.webkitFullscreenElement))));
+
+// Кнопка новой игры в окне выигрыша
+$('#btn-new-game').addEventListener('click', () => actions['new-game']());
 
 /* ================= ПОДСКАЗКИ / PWA ================= */
 let hintShown = sessionStorage.getItem('cmg-hint') === '1';

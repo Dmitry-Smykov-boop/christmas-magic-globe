@@ -1,0 +1,40 @@
+{
+  "results": {
+    "App loaded + Rapier ready": "OK",
+    "Menu visible": "OK",
+    "menuButtons": "🎄 | 🏗️ | ⚙️ | КАЧЕСТВО | ЗВУК | 📲 УСТАНОВИТЬ",
+    "Globe mode activated": "FAIL",
+    "Game UI visible": "FAIL",
+    "Win screen hidden": "OK",
+    "gameUI": "{\"hitsCount\":\"0\",\"hitsNeeded\":\"15\",\"damageWidth\":\"\",\"hint\":\"НАЖИМАЙТЕ НА ШАР, ЧТОБЫ РАЗБИТЬ ЕГО\"}",
+    "hitSimulation": "EVAL_ERROR: TypeError: Cannot read properties of undefined (reading 'actions')\n    at <anonymous>:7:7\n    at <anonymous>:13:3",
+    "brokeState": "EVAL_ERROR: TypeError: Cannot read properties of undefined (reading 'breaker')\n    at <anonymous>:2:25",
+    "prizeInfo": "{\"winScreenVisible\":false,\"prizeDisplay\":false}",
+    "Prize won screen visible": "FAIL",
+    "Prize info displayed": "FAIL",
+    "newGameState": "EVAL_ERROR: TypeError: Cannot read properties of undefined (reading 'breaker')\n    at <anonymous>:5:32",
+    "New game started": "OK",
+    "Game UI reset": "OK",
+    "Globe restored": "OK",
+    "multipleCycles": [
+      {
+        "cycle": 1,
+        "winScreen": false
+      },
+      {
+        "cycle": 2,
+        "winScreen": false
+      },
+      {
+        "cycle": 3,
+        "winScreen": false
+      }
+    ],
+    "Multiple cycles completed": "FAIL [{\"cycle\":1,\"winScreen\":false},{\"cycle\":2,\"winScreen\":false},{\"cycle\":3,\"winScreen\":false}]",
+    "gameUIFinal": "{\"hitsNeeded\":\"15\",\"damageBarExists\":true,\"hintText\":\"НАЖИМАЙТЕ НА ШАР, ЧТОБЫ РАЗБИТЬ ЕГО\"}"
+  },
+  "errors": [
+    "WARNING: Prize chances total: 1.0699999999999996, should be 1.0",
+    "EXCEPTION: TypeError: Cannot read properties of null (reading 'getContext')\n    at startBackgroundSnow (http://localhost:5173/src/snow.js:67:18)\n    at http://localhost:5173/src/main.js:53:16"
+  ]
+}

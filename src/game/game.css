@@ -1,0 +1,257 @@
+/* === ИГРОВОЙ UI === */
+.game-ui {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+.game-ui[hidden] {
+  display: none;
+}
+
+.game-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, rgba(20, 30, 50, 0.95) 0%, rgba(30, 40, 70, 0.95) 100%);
+  border: 2px solid rgba(255, 215, 0, 0.3);
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.hits-counter {
+  font-size: 20px;
+  font-weight: bold;
+  color: #ffd700;
+  text-shadow: 0 2px 8px rgba(255, 215, 0, 0.5);
+  letter-spacing: 1px;
+}
+
+.hits-counter span:first-child {
+  color: #ff6b6b;
+  font-size: 24px;
+}
+
+.damage-bar {
+  width: 200px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+#damage-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff6b6b 0%, #ffd700 50%, #ffd700 100%);
+  width: 0%;
+  transition: width 0.4s ease-out;
+  border-radius: 4px;
+}
+
+.game-hint {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+  max-width: 300px;
+  line-height: 1.4;
+}
+
+/* === ОКНО ВЫИГРЫША === */
+.win-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(10, 20, 40, 0.95) 0%, rgba(5, 10, 25, 0.98) 100%);
+  backdrop-filter: blur(10px);
+  animation: fadeIn 0.5s ease;
+}
+
+.win-screen[hidden] {
+  display: none;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.win-card {
+  position: relative;
+  padding: 50px 60px;
+  text-align: center;
+  background: linear-gradient(135deg, rgba(25, 35, 55, 0.98) 0%, rgba(35, 45, 65, 0.98) 100%);
+  border: 3px solid #ffd700;
+  border-radius: 24px;
+  box-shadow: 0 0 60px rgba(255, 215, 0, 0.4), 0 0 100px rgba(255, 215, 0, 0.2), inset 0 0 40px rgba(255, 215, 0, 0.05);
+  animation: winCardPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes winCardPop {
+  0% { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.win-sparkles {
+  font-size: 28px;
+  margin-bottom: 20px;
+  animation: sparkle 2s ease-in-out infinite;
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+.win-card h2 {
+  font-size: 42px;
+  font-weight: 900;
+  color: #ffd700;
+  margin: 0 0 10px;
+  text-shadow: 0 4px 20px rgba(255, 215, 0, 0.6);
+  letter-spacing: 4px;
+}
+
+.win-card h3 {
+  font-size: 24px;
+  font-weight: bold;
+  color: #ff6b6b;
+  margin: 0 0 30px;
+  letter-spacing: 2px;
+}
+
+.prize-display {
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.15) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: prizeGlow 2s ease-in-out infinite;
+}
+
+@keyframes prizeGlow {
+  0%, 100% { box-shadow: 0 0 40px rgba(255, 215, 0, 0.3); }
+  50% { box-shadow: 0 0 60px rgba(255, 215, 0, 0.6); }
+}
+
+.prize-display canvas {
+  max-width: 150px;
+  max-height: 150px;
+}
+
+.prize-info {
+  font-size: 18px;
+  color: #ffffff;
+  margin-bottom: 25px;
+  line-height: 1.5;
+}
+
+.prize-info .prize-name {
+  font-size: 22px;
+  font-weight: bold;
+  color: #ffd700;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.prize-info .prize-rarity {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 8px;
+}
+
+.btn-new-game {
+  font-size: 20px;
+  font-weight: bold;
+  padding: 18px 50px;
+  background: linear-gradient(135deg, #ff6b6b 0%, #ffd700 50%, #ff6b6b 100%);
+  background-size: 200% 200%;
+  color: #0a0a1a;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  animation: btnShimmer 2s linear infinite;
+  box-shadow: 0 6px 25px rgba(255, 107, 107, 0.5);
+  transition: all 0.3s ease;
+}
+
+.btn-new-game:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 10px 35px rgba(255, 107, 107, 0.7);
+}
+
+.btn-new-game:active {
+  transform: translateY(-1px) scale(1.02);
+}
+
+@keyframes btnShimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+/* === АДАПТАЦИЯ ДЛЯ МОБИЛЬНЫХ === */
+@media (max-width: 600px) {
+  .win-card {
+    padding: 35px 25px;
+    margin: 20px;
+    max-width: 90vw;
+  }
+  
+  .win-card h2 {
+    font-size: 32px;
+  }
+  
+  .win-card h3 {
+    font-size: 20px;
+  }
+  
+  .prize-display {
+    width: 150px;
+    height: 150px;
+  }
+  
+  .prize-display canvas {
+    max-width: 100px;
+    max-height: 100px;
+  }
+  
+  .btn-new-game {
+    font-size: 18px;
+    padding: 15px 40px;
+  }
+  
+  .game-stats {
+    padding: 10px 16px;
+    max-width: 90vw;
+  }
+  
+  .damage-bar {
+    width: 180px;
+  }
+}
