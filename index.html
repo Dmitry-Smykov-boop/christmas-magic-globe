@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CHRISTMAS MAGIC GLOBE</title>
+  <meta name="description" content="Интерактивный 3D новогодний стеклянный шар" />
+  <meta name="theme-color" content="#060b1f" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="CHRISTMAS MAGIC GLOBE" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Great+Vibes&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <canvas id="bg-snow"></canvas>
+  <div id="app"></div>
+
+  <header class="title">
+    <h1>CHRISTMAS MAGIC</h1>
+    <p>A LITTLE WORLD OF MAGIC</p>
+  </header>
+
+  <div id="rotate-hint" hidden>↻ Поверните телефон горизонтально для лучшего вида <button id="rotate-hint-x" aria-label="Закрыть">✕</button></div>
+  <div id="loader"><span>✦</span></div>
+
+  <nav class="panel" id="panel">
+    <div class="row buttons">
+      <button data-act="snow" class="on">SNOW</button>
+      <button data-act="lights" class="on">LIGHTS</button>
+      <button data-act="rotate">AUTO ROTATE</button>
+      <button data-act="reset">RESET VIEW</button>
+      <button data-act="zoom">ZOOM</button>
+      <button data-act="fullscreen">FULLSCREEN</button>
+      <button data-act="sound-panel">SOUND</button>
+      <button data-act="display-panel">DISPLAY</button>
+      <button data-act="quality">QUALITY: AUTO</button>
+      <button data-act="install" hidden>INSTALL</button>
+    </div>
+    <div class="row sliders">
+      <label>Snow amount <input type="range" id="snowAmount" min="0.1" max="1" step="0.05" value="1" /></label>
+      <label>Snow speed <input type="range" id="snowSpeed" min="0.2" max="3" step="0.1" value="1" /></label>
+      <label>Lights <input type="range" id="lightBright" min="0" max="100" step="1" value="65" /></label>
+    </div>
+  </nav>
+
+  <button id="panel-toggle" aria-label="Меню" hidden>☰</button>
+
+  <section class="modal" id="sound-panel" hidden>
+    <header><h2>SOUND SETTINGS</h2><button class="x" data-close>✕</button></header>
+    <div class="actions">
+      <button id="playPause">▶ PLAY</button>
+      <button id="muteBtn">MUTE</button>
+    </div>
+    <label>Master <output id="o-master">100%</output><input type="range" id="vol-master" min="0" max="200" step="1" value="100" /></label>
+    <label>Music <output id="o-music">100%</output><input type="range" id="vol-music" min="0" max="200" step="1" value="100" /></label>
+    <label>Bells <output id="o-bells">100%</output><input type="range" id="vol-bells" min="0" max="200" step="1" value="100" /></label>
+    <p class="note">100% — обычный уровень. Значения до 200% усиливают звук внутри приложения (с защитой от искажений); физическую громкость телефона это не повышает — используйте кнопки громкости устройства.</p>
+  </section>
+
+  <section class="modal" id="display-panel" hidden>
+    <header><h2>DISPLAY SETTINGS</h2><button class="x" data-close>✕</button></header>
+    <label>Brightness <output id="o-brightness">70%</output><input type="range" id="d-brightness" min="30" max="100" step="1" value="70" /></label>
+    <label>Bloom <output id="o-bloom">0.25</output><input type="range" id="d-bloom" min="0" max="1.5" step="0.05" value="0.25" /></label>
+    <label>Exposure <output id="o-exposure">0.85</output><input type="range" id="d-exposure" min="0.4" max="1.6" step="0.05" value="0.85" /></label>
+    <label>Light glow <output id="o-lights">65%</output><input type="range" id="d-lights" min="0" max="150" step="1" value="65" /></label>
+    <label>Glass reflections <output id="o-reflections">60%</output><input type="range" id="d-reflections" min="0" max="150" step="1" value="60" /></label>
+    <div class="actions"><button id="resetSettings">RESET SETTINGS</button></div>
+    <p class="note">Регулируется яркость изображения приложения; яркость экрана устройства браузер менять не может.</p>
+  </section>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

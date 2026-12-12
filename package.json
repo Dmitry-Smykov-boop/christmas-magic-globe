@@ -1,0 +1,20 @@
+{
+  "name": "christmas-magic-globe",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive 3D Christmas snow globe (Three.js + Vite), mobile-ready PWA",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "icons": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-icons.ps1"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
